@@ -6,7 +6,7 @@ const { URL } = require('url');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
-const PUBLIC_DIR = path.join(ROOT, 'public');
+const PUBLIC_DIR = ROOT;
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -168,7 +168,7 @@ function recordFailedLogin(ip) {
 }
 
 function serveStatic(request, response, pathname) {
-  const requested = pathname === '/' ? '/index.html' : pathname;
+  const requested = pathname === '/' ? '/index.html' : pathname; if (!['/index.html', '/app.js', '/styles.css'].includes(requested)) return sendJson(response, 404, { error: 'not_found' });
   const filePath = path.normalize(path.join(PUBLIC_DIR, requested));
   if (!filePath.startsWith(PUBLIC_DIR)) return sendJson(response, 403, { error: 'forbidden' });
   fs.readFile(filePath, (error, content) => {
